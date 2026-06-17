@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amandouille's collection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #111;
+      color: #eee;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 2.5rem 2rem 0;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Category tabs ── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      margin-top: 1.5rem;
+      border-bottom: 1px solid #222;
+    }
+
+    .tab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      color: #555;
+      padding: 0.6rem 1.25rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab:hover { color: #aaa; }
+    .tab.active { color: #eee; border-bottom-color: #eee; }
+
+    /* ── Sticky controls ── */
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(17,17,17,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #222;
+      padding: 0.7rem 2rem;
+    }
+    .controls-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .count {
+      font-size: 0.8rem;
+      color: #555;
+      white-space: nowrap;
+    }
+
+    input[type="search"] {
+      flex: 1;
+      min-width: 160px;
+      background: #1c1c1c;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      padding: 0.45rem 0.75rem;
+      color: #eee;
+      font-family: inherit;
+      font-size: 0.875rem;
+      outline: none;
+    }
+    input[type="search"]:focus { border-color: #444; }
+    input[type="search"]::placeholder { color: #555; }
+
+    .filters { display: flex; gap: 0.35rem; }
+
+    button {
+      background: none;
+      border: 1px solid #2a2a2a;
+      color: #666;
+      padding: 0.38rem 0.8rem;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    button:hover { border-color: #444; color: #ccc; }
+    button.active { background: #eee; border-color: #eee; color: #111; font-weight: 500; }
+
+    /* ── Grid ── */
+    .grid-wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 4rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #1c1c1c;
+    }
+
+    .card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover img { transform: scale(1.04); }
+
+    .card-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 2rem 0.6rem 0.6rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .card:hover .card-info { opacity: 1; }
+
+    .card-name {
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: #fff;
+    }
+
+    .card-meta {
+      font-size: 0.68rem;
+      color: #aaa;
+      margin-top: 0.2rem;
+    }
+
+    .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #444;
+      line-height: 1.3;
+    }
+
+    /* ── Skeleton ── */
+    .skel {
+      aspect-ratio: 2 / 3;
+      border-radius: 6px;
+      background: #1c1c1c;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:.8} }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 0;
+      color: #444;
+    }
+
+    @media (max-width: 480px) {
+      .header, .controls, .grid-wrap { padding-left: 1rem; padding-right: 1rem; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card img, .card-info { transition: none; }
+      .skel { animation: none; opacity: .5; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Amandouille's collection</h1>
+  <div class="tabs">
+    <button class="tab active" data-cat="movies">Movies</button>
+    <button class="tab" data-cat="shows">Shows</button>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="controls-inner">
+    <input type="search" id="search" placeholder="Search…" autocomplete="off">
+    <div class="filters">
+      <button class="active" data-f="all">All</button>
+      <button data-f="watched">Watched</button>
+      <button data-f="favorite">Favorites</button>
+      <button data-f="later">For later</button>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+</div>
+
+<div class="grid-wrap">
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+  const data = { movies: null, shows: null };
+  let activeCategory = 'movies';
+  let activeFilter = 'all';
+  let search = '';
+
+  const isMovie = m => m.entity_type === 'movie';
+
+  function getName(m) {
+    return isMovie(m) ? m.meta?.name : m.name;
+  }
+
+  function posterUrl(m) {
+    if (isMovie(m)) {
+      const posters = m.meta?.posters;
+      if (posters?.length) return posters[0].url;
+      const fanart = m.meta?.fanart;
+      if (fanart?.length) return fanart[0].url;
+      return null;
+    }
+    const p = m.poster;
+    if (!p) return null;
+    if (p.url) return p.url;
+    if (p.versions?.medium) return p.versions.medium;
+    return null;
+  }
+
+  function isWatched(m) {
+    if (isMovie(m)) return m.extended?.is_watched || m.filter?.includes('watched');
+    return m.is_up_to_date || m.watched_episode_count > 0;
+  }
+
+  function isFavorite(m) {
+    if (isMovie(m)) return m.filter?.includes('favorite');
+    return m.is_favorite;
+  }
+
+  function isForLater(m) {
+    if (isMovie(m)) return m.filter?.includes('for_later');
+    return m.is_for_later;
+  }
+
+  function makeCard(m) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const name = getName(m);
+
+    const url = posterUrl(m);
+    if (url) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = name;
+      img.loading = 'lazy';
+      img.onerror = () => { img.remove(); card.appendChild(makePlaceholder(name)); };
+      card.appendChild(img);
+    } else {
+      card.appendChild(makePlaceholder(name));
+    }
+
+    const info = document.createElement('div');
+    info.className = 'card-info';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'card-name';
+    nameEl.textContent = name;
+    info.appendChild(nameEl);
+
+    if (!isMovie(m) && m.watched_episode_count != null) {
+      const meta = document.createElement('div');
+      meta.className = 'card-meta';
+      meta.textContent = `${m.watched_episode_count} / ${m.aired_episode_count} ep`;
+      info.appendChild(meta);
+    }
+
+    card.appendChild(info);
+    return card;
+  }
+
+  function makePlaceholder(name) {
+    const el = document.createElement('div');
+    el.className = 'placeholder';
+    el.textContent = name;
+    return el;
+  }
+
+  function filtered() {
+    const list = data[activeCategory] || [];
+    return list.filter(m => {
+      const f =
+        activeFilter === 'all' ||
+        (activeFilter === 'watched'  && isWatched(m)) ||
+        (activeFilter === 'favorite' && isFavorite(m)) ||
+        (activeFilter === 'later'    && isForLater(m));
+      const s = !search || getName(m).toLowerCase().includes(search.toLowerCase());
+      return f && s;
+    });
+  }
+
+  function render() {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+
+    if (data[activeCategory] === null) {
+      for (let i = 0; i < 40; i++) {
+        const s = document.createElement('div');
+        s.className = 'skel';
+        grid.appendChild(s);
+      }
+      document.getElementById('count').textContent = '';
+      return;
+    }
+
+    const list = filtered();
+    const all = data[activeCategory];
+
+    if (!list.length) {
+      const el = document.createElement('div');
+      el.className = 'empty';
+      el.textContent = 'No items match.';
+      grid.appendChild(el);
+    } else {
+      list.forEach(m => grid.appendChild(makeCard(m)));
+    }
+
+    document.getElementById('count').textContent =
+      `${list.length} shown · ${all.filter(isWatched).length} watched · ${all.filter(isFavorite).length} ♥`;
+  }
+
+  async function loadCategory(cat) {
+    if (data[cat] !== null) { render(); return; }
+    render(); // show skeletons
+    try {
+      const res = await fetch(`/api/${cat}`);
+      data[cat] = await res.json();
+      if (activeCategory === cat) render();
+    } catch {
+      data[cat] = [];
+      if (activeCategory === cat) render();
+    }
+  }
+
+  // Category tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeCategory = tab.dataset.cat;
+      loadCategory(activeCategory);
+    });
+  });
+
+  // Filter buttons
+  document.querySelectorAll('button[data-f]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('button[data-f]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.f;
+      render();
+    });
+  });
+
+  // Search
+  document.getElementById('search').addEventListener('input', e => {
+    search = e.target.value;
+    render();
+  });
+
+  loadCategory('movies');
+</script>
+</body>
+</html>
